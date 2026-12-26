@@ -148,6 +148,30 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
 .es-bar .btn:disabled{opacity:.4;cursor:default}
 .es-bar p{flex-basis:100%;margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
 .ref a{color:var(--brand)}
+.iot-topo{position:sticky;top:58px;z-index:1;display:flex;gap:10px;padding:8px 0;background:var(--bg)}
+.iot-seg{display:flex;flex:1;gap:4px;padding:4px;border-radius:12px;background:var(--surface2)}
+.iot-seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;font-size:14.5px}
+.iot-seg button[aria-pressed=true]{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+.iot-peso{display:flex;align-items:center;gap:6px;width:46%;max-width:210px;padding:0 12px;border:2px solid var(--brand);border-radius:12px;background:var(--surface);font-size:13px;color:var(--muted);font-weight:600}
+.iot-peso input{flex:1;width:100%;min-width:0;height:48px;border:0;background:none;outline:none;color:var(--text);font:800 24px Inter,system-ui,sans-serif;text-align:right}
+@media (min-width:900px){ .iot-topo{position:static} }
+.iot-pre{padding:12px 14px;font-size:14px}
+.iot-h{padding:12px 14px 8px;font-size:15px;font-weight:700}.iot-h small{color:var(--muted);font-weight:500}
+.iot-o{padding:12px 14px;border-top:1px solid var(--line)}
+.iot-o.on{background:var(--brand-soft)}
+.iot-r{font-size:12.5px;font-weight:700;color:var(--brand)}
+.iot-o p{margin:6px 0 0;font-size:13px;line-height:1.4}
+.iot-d+.iot-d{margin-top:12px}
+.iot-l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.iot-l strong{font-size:16px}.iot-v{flex:none;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--brand)}
+.iot-s{font-size:13px;color:var(--muted)}.iot-l.iot-s span+span{flex:none;color:var(--text);font-weight:600}
+.iot-t{margin-top:5px;padding:5px 9px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600}
+.iot-o p.iot-al{color:var(--danger)}
+.iot-ap{display:flex;gap:6px;margin-top:6px}
+.iot-ap button,.iot-b{min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13.5px;font-weight:600}
+.iot-ap button[aria-pressed=true]{border-color:var(--brand);color:var(--brand)}
+.iot-b{min-height:44px;margin-top:10px}
+.iot-b[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .offline{display:none;max-width:1200px;margin:0 auto;padding:0 16px 10px;font-size:13px;font-weight:600;color:var(--warn)}
 .offline.show{display:block}
 @media (max-width:899px){ .detail.show.es-on{padding-bottom:0} }
@@ -189,6 +213,7 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
   </div>
 </div>
 <script src="escores.js"></script>
+<script src="iot.js"></script>
 <script>
 (async function(){
   const lock = document.getElementById('lock'), err = document.getElementById('lockErr');
@@ -321,7 +346,7 @@ function iniciar(){
   const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
   const byId = Object.fromEntries(RX.map(r => [r.id, r]));
   RX.forEach(r => r._idx = norm([r.nome, r.cid, r.sin, catById[r.cat].nome].join(' ')));
-  const ESC = window.Escores ? Escores.ESCORES : [];
+  const ESC = (window.Iot ? [Iot.CALCULADORA] : []).concat(window.Escores ? Escores.ESCORES : []);
   const escById = Object.fromEntries(ESC.map(e => [e.id, e]));
   ESC.forEach(e => e._idx = norm([e.nome, e.sub, e.sin].join(' ')));
   let favs = store.get('favs', []);
@@ -341,7 +366,7 @@ function iniciar(){
   };
   function renderChips(){
     const counts = {}; RX.forEach(r => counts[r.cat] = (counts[r.cat]||0) + 1);
-    const items = [['all', 'Todas', RX.length], ['fav', '★ Favoritas', favs.length], ['escores', '🧮 Escores', ESC.length]]
+    const items = [['all', 'Todas', RX.length], ['fav', '★ Favoritas', favs.length], ['escores', '🧮 Calculadoras', ESC.length]]
       .concat(CATS.map(c => [c.id, c.ic + ' ' + c.nome, counts[c.id]||0]));
     $('#chips').innerHTML = items.map(([id, n, c]) =>
       `<button class="chip" data-f="${id}" aria-pressed="${filter===id}">${n}<b>${c}</b></button>`).join('');
@@ -371,14 +396,14 @@ function iniciar(){
     const itensEsc = escs.map(e => `
       <button class="item ${current && current.id===e.id ? 'on':''}" data-id="${e.id}">
         <span class="ic">${e.ic}</span>
-        <span class="tx"><span class="nm">${e.nome}</span><br><span class="mt">Escore · ${e.sub}</span></span>
+        <span class="tx"><span class="nm">${e.nome}</span><br><span class="mt">${e.tipo || 'Escore'} · ${e.sub}</span></span>
         <span class="st ${favs.includes(e.id)?'fav':''}">★</span>
       </button>`).join('');
     // Escore primeiro quando a busca é pelo nome dele; senão, depois das receitas.
-    const escAntes = q && escs.some(e => norm(e.nome).startsWith(q));
+    const escAntes = q && escs.some(e => norm(e.nome).startsWith(q) || (e.atalhos || []).includes(q));
     const conta = [];
     if (list.length || !escs.length) conta.push(list.length + (list.length === 1 ? ' condição' : ' condições'));
-    if (escs.length) conta.push(escs.length + (escs.length === 1 ? ' escore' : ' escores'));
+    if (escs.length) conta.push(escs.length + (escs.length === 1 ? ' calculadora' : ' calculadoras'));
     $('#clear').style.display = $('#q').value ? 'block' : 'none';
     $('#count').textContent = conta.join(' · ');
     $('#list').innerHTML = list.length || escs.length ? (escAntes ? itensEsc : '') + list.map(r => `
@@ -420,7 +445,7 @@ function iniciar(){
     document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
     if (escById[r.id]){
       const b = () => $('#fav');
-      Escores.montar(d, r, {
+      (r.montar || Escores.montar)(d, r, {
         copiar: copy, favorito: fav,
         voltar: () => { history.length > 1 ? history.back() : (location.hash = ''); },
         // Só troca a estrela: redesenhar a tela apagaria as respostas.
