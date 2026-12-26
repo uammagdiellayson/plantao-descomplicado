@@ -1,6 +1,7 @@
 /* Calculadoras de escores do Plantão Descomplicado.
    Para incluir um escore novo, acrescente um objeto em ESCORES:
    - grupos: perguntas de uma escolha (todas obrigatórias, salvo opcional: true)
+   - restante: true mostra o botão que marca como 0 os grupos sem resposta
    - itens:  critérios de marcar (não marcado = ausente)
    - calcular(v): recebe as respostas e devolve { pontos, faixa, nivel, linhas }
      nivel: 'baixo' | 'medio' | 'alto' | 'neutro' */
@@ -173,6 +174,64 @@
       fonteCurta: 'Teasdale 1974, revisão 2014'
     },
     {
+      id: 'escore-nihss', nome: 'NIHSS', ic: '🧠', max: 42, compacto: true, restante: true,
+      sub: 'AVC: gravidade do déficit neurológico',
+      sin: 'nihss nih avc ave acidente vascular cerebral isquemico derrame deficit focal hemiparesia afasia trombolise trombectomia',
+      aviso: 'Pontue o que o paciente faz, não o que você acha que ele consegue fazer. Vale a primeira tentativa. Marque os itens alterados e toque em "Restante normal".',
+      grupos: [
+        { id: 'n1a', sigla: '1a', nome: '1a. Nível de consciência', op: [
+          { p: 0, t: 'Alerta' }, { p: 1, t: 'Sonolento, desperta com estímulo leve' }, { p: 2, t: 'Exige estímulo repetido ou doloroso' },
+          { p: 3, t: 'Coma', d: 'Só respostas reflexas ou nenhuma resposta' } ] },
+        { id: 'n1b', sigla: '1b', nome: '1b. Perguntas: mês e idade', dica: 'Intubado ou com barreira de fala sem afasia: 1. Afásico ou torporoso que não compreende: 2.', op: [
+          { p: 0, t: 'Acerta as duas' }, { p: 1, t: 'Acerta uma' }, { p: 2, t: 'Não acerta nenhuma' } ] },
+        { id: 'n1c', sigla: '1c', nome: '1c. Comandos: abrir e fechar olhos e mão', dica: 'Use a mão não parética. Pode demonstrar por gestos.', op: [
+          { p: 0, t: 'Executa os dois' }, { p: 1, t: 'Executa um' }, { p: 2, t: 'Não executa nenhum' } ] },
+        { id: 'n2', sigla: '2', nome: '2. Olhar conjugado horizontal', op: [
+          { p: 0, t: 'Normal' }, { p: 1, t: 'Paralisia parcial', d: 'Desvio que se corrige ou paresia isolada de III, IV ou VI' },
+          { p: 2, t: 'Desvio forçado ou paralisia total', d: 'Não se corrige com a manobra oculocefálica' } ] },
+        { id: 'n3', sigla: '3', nome: '3. Campos visuais', op: [
+          { p: 0, t: 'Sem perda' }, { p: 1, t: 'Hemianopsia parcial', d: 'Inclui quadrantanopsia e extinção visual' }, { p: 2, t: 'Hemianopsia completa' },
+          { p: 3, t: 'Hemianopsia bilateral ou cegueira', d: 'Cegueira de qualquer causa' } ] },
+        { id: 'n4', sigla: '4', nome: '4. Paralisia facial', op: [
+          { p: 0, t: 'Ausente' }, { p: 1, t: 'Leve', d: 'Sulco nasolabial apagado, sorriso assimétrico' }, { p: 2, t: 'Parcial', d: 'Paralisia total ou quase total da face inferior' },
+          { p: 3, t: 'Completa', d: 'Faces superior e inferior, em um ou nos dois lados' } ] },
+        ...[['5a', 'Braço esquerdo'], ['5b', 'Braço direito']].map(([k, n]) => ({ id: 'n' + k, sigla: k, nome: `${k}. ${n}`, dica: '90° sentado ou 45° deitado, por 10 segundos.', op: [
+          { p: 0, t: 'Sem queda' }, { p: 1, t: 'Oscila ou cai antes de 10 s, sem tocar o leito' }, { p: 2, t: 'Cai até o leito, com algum esforço contra a gravidade' },
+          { p: 3, t: 'Sem esforço contra a gravidade' }, { p: 4, t: 'Nenhum movimento' }, { p: 'NT', t: 'Não testável', d: 'Amputação ou fusão do ombro' } ] })),
+        ...[['6a', 'Perna esquerda'], ['6b', 'Perna direita']].map(([k, n]) => ({ id: 'n' + k, sigla: k, nome: `${k}. ${n}`, dica: '30°, sempre deitado, por 5 segundos.', op: [
+          { p: 0, t: 'Sem queda' }, { p: 1, t: 'Oscila ou cai antes de 5 s, sem tocar o leito' }, { p: 2, t: 'Cai até o leito, com algum esforço contra a gravidade' },
+          { p: 3, t: 'Sem esforço contra a gravidade' }, { p: 4, t: 'Nenhum movimento' }, { p: 'NT', t: 'Não testável', d: 'Amputação ou fusão do quadril' } ] })),
+        { id: 'n7', sigla: '7', nome: '7. Ataxia de membros', dica: 'Só pontue se for desproporcional à fraqueza. Paralisado ou sem compreensão: 0.', op: [
+          { p: 0, t: 'Ausente' }, { p: 1, t: 'Em um membro' }, { p: 2, t: 'Em dois membros' }, { p: 'NT', t: 'Não testável', d: 'Amputação ou fusão articular' } ] },
+        { id: 'n8', sigla: '8', nome: '8. Sensibilidade', dica: 'Em coma: 2.', op: [
+          { p: 0, t: 'Normal' }, { p: 1, t: 'Perda leve a moderada' }, { p: 2, t: 'Perda grave ou total', d: 'Inclui perda bilateral por AVC de tronco' } ] },
+        { id: 'n9', sigla: '9', nome: '9. Linguagem', dica: 'Em coma: 3. Intubado: peça para escrever.', op: [
+          { p: 0, t: 'Sem afasia' }, { p: 1, t: 'Afasia leve a moderada' }, { p: 2, t: 'Afasia grave' }, { p: 3, t: 'Mudo ou afasia global' } ] },
+        { id: 'n10', sigla: '10', nome: '10. Disartria', op: [
+          { p: 0, t: 'Ausente' }, { p: 1, t: 'Leve a moderada', d: 'Arrastada, mas compreensível' }, { p: 2, t: 'Grave, ininteligível ou mudo' }, { p: 'NT', t: 'Não testável', d: 'Intubado ou outra barreira física' } ] },
+        { id: 'n11', sigla: '11', nome: '11. Extinção ou desatenção', op: [
+          { p: 0, t: 'Ausente' }, { p: 1, t: 'Em uma modalidade', d: 'Visual, tátil, auditiva, espacial ou corporal' }, { p: 2, t: 'Grave ou em mais de uma modalidade', d: 'Não reconhece a própria mão ou se orienta só para um lado' } ] }
+      ],
+      calcular(v){
+        const pontos = this.grupos.reduce((t, g) => t + (v[g.id] === 'NT' ? 0 : v[g.id]), 0);
+        const nt = this.grupos.filter(g => v[g.id] === 'NT').map(g => g.sigla), linhas = [];
+        if (v.n1a === 3 && (v.n8 !== 2 || v.n9 !== 3)) linhas.push('Confira: em coma (1a = 3), a regra da escala é 8 = 2 e 9 = 3.');
+        if (nt.length) linhas.push(`Não testável, sem somar pontos: ${nt.join(', ')}. Registre o motivo.`);
+        const r = pontos === 0 ? { faixa: 'Sem déficit pontuável', nivel: 'baixo' } : pontos <= 4 ? { faixa: 'AVC leve (1 a 4)', nivel: 'baixo' }
+          : pontos <= 15 ? { faixa: 'AVC moderado (5 a 15)', nivel: 'medio' } : pontos <= 20 ? { faixa: 'AVC moderado a grave (16 a 20)', nivel: 'alto' } : { faixa: 'AVC grave (21 a 42)', nivel: 'alto' };
+        linhas.push(pontos <= 4 ? 'Pontuação baixa não exclui AVC, sobretudo de circulação posterior, nem reperfusão se o déficit for incapacitante, como afasia.'
+          : 'Acionar o protocolo de AVC: horário do último momento bem, glicemia, imagem imediata e avaliação para reperfusão.');
+        return { pontos, ...r, linhas };
+      },
+      notas: 'Repita a escala nas reavaliações. Aumento de 4 pontos ou mais sugere piora importante e, após trombólise, possível sangramento intracraniano.',
+      fontes: [
+        ['NINDS/NIH. NIH Stroke Scale, edição de 2024 (itens e regras)', 'https://www.ninds.nih.gov/sites/default/files/2024-05/KnowStroke_NIHStrokeScale_May2024_508c.pdf'],
+        ['HC-UFMG/Ebserh. Protocolo de trombólise no AVC agudo, versão 3 (termos em português e uso clínico)', 'https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-sudeste/hc-ufmg/saude/protocolos-assistenciais-hc-ufmg-ebserh/PR_042_Trombolise_AVC_agudo_V03.pdf'],
+        ['Radiopaedia. NIHSS (faixas de gravidade)', 'https://radiopaedia.org/articles/nihss?lang=us']
+      ],
+      fonteCurta: 'NINDS/NIH 2024'
+    },
+    {
       id: 'escore-cha2ds2-vasc', nome: 'CHA₂DS₂-VASc', ic: '❤️', max: 9,
       sub: 'Fibrilação atrial: risco de AVC, com CHA₂DS₂-VA',
       sin: 'cha2ds2-vasc cha2ds2vasc cha2ds2-va chads vasc fibrilacao atrial fa flutter avc anticoagulacao anticoagulante',
@@ -217,9 +276,11 @@
     const r = resultado(e, v);
     if (r.faltam) return '';
     const l = [`${r.nome}: ${r.rotulo} — ${r.faixa}`];
+    if (e.compacto) l.push(e.grupos.map(g => `${g.sigla}: ${v[g.id]}`).join(' | '));
     for (const g of e.grupos || []){
+      if (e.compacto && !v[g.id]) continue; // na escala longa, detalha só o que está alterado
       const o = g.op.find(o => o.p === v[g.id]);
-      if (o) l.push(`- ${g.nome.replace(' (opcional)', '')}: ${o.t.toLowerCase()} (${g.sigla || ''}${g.id === 'p' && e.id === 'escore-glasgow' ? '−' : ''}${o.p})`);
+      if (o) l.push(`- ${g.nome.replace(' (opcional)', '')}: ${o.t.toLowerCase()} (${e.compacto ? '' : g.sigla || ''}${g.id === 'p' && e.id === 'escore-glasgow' ? '−' : ''}${o.p})`);
     }
     if (e.itens){
       const val = i => !(i.some && v[i.some]);
@@ -266,7 +327,7 @@
       </div>
       <div class="es-bar" id="esBar" role="status" aria-live="polite">
         <div class="es-res"><strong id="esPt"></strong><span id="esFx"></span></div>
-        <button class="btn primary" id="esCopiar" type="button">Copiar</button>
+        ${e.restante ? '<button class="btn" id="esResto" type="button">Restante normal</button>' : ''}<button class="btn primary" id="esCopiar" type="button">Copiar</button>
         <p id="esCond"></p>
       </div>`;
     const $ = s => d.querySelector(s), form = $('#esForm'), ta = $('#esTexto');
@@ -281,15 +342,23 @@
       const r = resultado(e, v), bar = $('#esBar');
       bar.className = 'es-bar ' + (r.faltam ? 'neutro' : r.nivel);
       $('#esPt').textContent = r.faltam ? '–' : r.rotulo;
-      $('#esFx').textContent = r.faltam ? 'Falta: ' + r.faltam.join(', ').toLowerCase().replace('ecg', 'ECG') : (r.nome !== e.nome ? r.nome + ' · ' : '') + r.faixa;
+      $('#esFx').textContent = r.faltam ? r.faltam.length > 3 ? `Faltam ${r.faltam.length} itens` : 'Falta: ' + r.faltam.join(', ').toLowerCase().replace('ecg', 'ECG') : (r.nome !== e.nome ? r.nome + ' · ' : '') + r.faixa;
       $('#esCond').textContent = r.faltam ? '' : r.linhas.join(' ');
       $('#esCopiar').disabled = !!r.faltam;
+      if (e.restante){
+        const pode = !!r.faltam && Object.keys(v).length > 0;
+        $('#esResto').hidden = !pode; $('#esCopiar').hidden = pode;
+      }
       ta.value = textoProntuario(e, v);
       ta.placeholder = 'Responda todos os itens para gerar o texto.';
       ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 4) + 'px';
     }
     form.addEventListener('change', atualizar);
     form.addEventListener('submit', ev => ev.preventDefault());
+    if (e.restante) $('#esResto').onclick = () => {
+      for (const g of e.grupos) if (v[g.id] === undefined) form.querySelector(`input[name="${g.id}"][value="0"]`).checked = true;
+      atualizar();
+    };
     $('#esLimpar').onclick = () => { form.reset(); atualizar(); d.scrollTop = 0; };
     $('#esCopiar').onclick = () => op.copiar(ta.value, 'Resultado copiado');
     $('#back').onclick = op.voltar;
