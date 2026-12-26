@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plantão Descomplicado · v3</title>
 <meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-title" content="Plantão">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -121,6 +125,32 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
 .lock-l{display:block;font-weight:600;margin-bottom:10px}
 .lock-box input{width:100%;font:600 18px "JetBrains Mono",monospace;text-align:center;letter-spacing:.06em;text-transform:uppercase;padding:13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);margin-bottom:12px;outline:none}
 .lock-box input:focus{border-color:var(--brand)}
+.es-sub{margin:-2px 0 12px;color:var(--muted)}
+.es-aviso{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+.es-g{padding:0;margin:0 0 14px;min-width:0;overflow:hidden}
+.es-g legend{float:left;width:100%;padding:12px 14px 8px;font-size:14px;font-weight:700}
+.es-g legend+*{clear:both}
+.es-dica{margin:0;padding:0 14px 10px;font-size:13px;color:var(--muted)}
+.es-op{display:flex;align-items:center;gap:12px;min-height:48px;padding:9px 14px;border-top:1px solid var(--line);cursor:pointer}
+.es-op input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--brand)}
+.es-op .es-tx{flex:1;min-width:0;line-height:1.35}
+.es-op small{display:block;color:var(--muted);font-size:12.5px}
+.es-op b{flex:none;color:var(--muted);font-size:13.5px}
+.es-op:has(input:checked){background:var(--brand-soft)}
+.es-op:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:-2px}
+.es-op.off{opacity:.45;cursor:default}
+.es-bar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:3px solid var(--line);box-shadow:0 -4px 14px rgba(16,27,45,.1)}
+.es-bar.baixo{border-color:#16a34a}.es-bar.medio{border-color:var(--star)}.es-bar.alto{border-color:var(--danger)}
+.es-res{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.es-res strong{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.es-res span{font-weight:600;font-size:14.5px}
+.es-bar .btn.primary{flex:none;min-width:104px;padding:11px 16px}
+.es-bar .btn:disabled{opacity:.4;cursor:default}
+.es-bar p{flex-basis:100%;margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.ref a{color:var(--brand)}
+.offline{display:none;max-width:1200px;margin:0 auto;padding:0 16px 10px;font-size:13px;font-weight:600;color:var(--warn)}
+.offline.show{display:block}
+@media (max-width:899px){ .detail.show.es-on{padding-bottom:0} }
 .lock-err{color:var(--danger);font-size:14px;min-height:20px;margin:10px 0 0}
 </style>
 </head>
@@ -134,10 +164,11 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
   <div class="search-wrap">
     <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Buscar doença, sintoma ou CID">
+      <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Buscar doença, sintoma, CID ou escore">
       <button class="clear" id="clear" aria-label="Limpar busca">×</button>
     </label>
   </div>
+  <div class="offline" id="offline">Sem internet. Usando a cópia salva neste aparelho.</div>
   <nav class="chips" id="chips"></nav>
 </header>
 <main class="layout">
@@ -157,6 +188,7 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
     <p class="lock-err" id="lockErr"></p>
   </div>
 </div>
+<script src="escores.js"></script>
 <script>
 (async function(){
   const lock = document.getElementById('lock'), err = document.getElementById('lockErr');
@@ -263,6 +295,8 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
     window.adicionarCodigo = () => location.reload();
     window.sairDoApp = () => location.reload();
     lock.classList.remove('show');
+    // Garante que o resto da página já foi lido quando os dados chegam rápido (cópia salva).
+    if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, { once: true }));
     document.body.classList.add('unlocked');
     iniciar();
   }catch(e){
@@ -287,6 +321,9 @@ function iniciar(){
   const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
   const byId = Object.fromEntries(RX.map(r => [r.id, r]));
   RX.forEach(r => r._idx = norm([r.nome, r.cid, r.sin, catById[r.cat].nome].join(' ')));
+  const ESC = window.Escores ? Escores.ESCORES : [];
+  const escById = Object.fromEntries(ESC.map(e => [e.id, e]));
+  ESC.forEach(e => e._idx = norm([e.nome, e.sub, e.sin].join(' ')));
   let favs = store.get('favs', []);
   let filter = 'all';
   let current = null, variant = 0;
@@ -304,13 +341,20 @@ function iniciar(){
   };
   function renderChips(){
     const counts = {}; RX.forEach(r => counts[r.cat] = (counts[r.cat]||0) + 1);
-    const items = [['all', 'Todas', RX.length], ['fav', '★ Favoritas', favs.length]]
+    const items = [['all', 'Todas', RX.length], ['fav', '★ Favoritas', favs.length], ['escores', '🧮 Escores', ESC.length]]
       .concat(CATS.map(c => [c.id, c.ic + ' ' + c.nome, counts[c.id]||0]));
     $('#chips').innerHTML = items.map(([id, n, c]) =>
       `<button class="chip" data-f="${id}" aria-pressed="${filter===id}">${n}<b>${c}</b></button>`).join('');
   }
   $('#chips').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; filter = b.dataset.f; renderChips(); renderList(); };
+  function resultadosEscores(){
+    const q = norm($('#q').value.trim());
+    let list = filter === 'escores' || (filter === 'all' && q) ? ESC : filter === 'fav' ? ESC.filter(e => favs.includes(e.id)) : [];
+    if (q){ const terms = q.split(/\s+/); list = list.filter(e => terms.every(t => e._idx.includes(t))); }
+    return list;
+  }
   function results(){
+    if (filter === 'escores') return [];
     const q = norm($('#q').value.trim());
     let list = RX;
     if (filter === 'fav') list = list.filter(r => favs.includes(r.id));
@@ -323,20 +367,31 @@ function iniciar(){
     return list;
   }
   function renderList(){
-    const list = results();
+    const list = results(), escs = resultadosEscores(), q = norm($('#q').value.trim());
+    const itensEsc = escs.map(e => `
+      <button class="item ${current && current.id===e.id ? 'on':''}" data-id="${e.id}">
+        <span class="ic">${e.ic}</span>
+        <span class="tx"><span class="nm">${e.nome}</span><br><span class="mt">Escore · ${e.sub}</span></span>
+        <span class="st ${favs.includes(e.id)?'fav':''}">★</span>
+      </button>`).join('');
+    // Escore primeiro quando a busca é pelo nome dele; senão, depois das receitas.
+    const escAntes = q && escs.some(e => norm(e.nome).startsWith(q));
+    const conta = [];
+    if (list.length || !escs.length) conta.push(list.length + (list.length === 1 ? ' condição' : ' condições'));
+    if (escs.length) conta.push(escs.length + (escs.length === 1 ? ' escore' : ' escores'));
     $('#clear').style.display = $('#q').value ? 'block' : 'none';
-    $('#count').textContent = list.length + (list.length === 1 ? ' condição' : ' condições');
-    $('#list').innerHTML = list.length ? list.map(r => `
+    $('#count').textContent = conta.join(' · ');
+    $('#list').innerHTML = list.length || escs.length ? (escAntes ? itensEsc : '') + list.map(r => `
       <button class="item ${current && current.id===r.id ? 'on':''}" data-id="${r.id}">
         <span class="ic">${catById[r.cat].ic}</span>
         <span class="tx"><span class="nm">${r.nome}</span><br><span class="mt">CID ${r.cid} · ${catById[r.cat].nome}</span></span>
         <span class="st ${favs.includes(r.id)?'fav':''}">★</span>
-      </button>`).join('')
+      </button>`).join('') + (escAntes ? '' : itensEsc)
       : `<div class="empty">Nada encontrado para “${esc($('#q').value)}”.<br>Tente outro nome, sintoma ou o CID.</div>`;
   }
   $('#list').onclick = e => { const b = e.target.closest('.item'); if (!b) return; location.hash = '#/' + b.dataset.id; };
   $('#q').addEventListener('input', renderList);
-  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ const r = results()[0]; if (r) location.hash = '#/' + r.id; } });
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('#list .item'); if (b) location.hash = '#/' + b.dataset.id; } });
   $('#clear').onclick = () => { $('#q').value=''; renderList(); $('#q').focus(); };
   function buildRx(r, v){
     const itens = r.variantes[v].itens;
@@ -361,8 +416,23 @@ function iniciar(){
       return;
     }
     const r = current, fav = favs.includes(r.id);
-    d.className = 'detail show';
+    d.className = 'detail show' + (escById[r.id] ? ' es-on' : '');
     document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
+    if (escById[r.id]){
+      const b = () => $('#fav');
+      Escores.montar(d, r, {
+        copiar: copy, favorito: fav,
+        voltar: () => { history.length > 1 ? history.back() : (location.hash = ''); },
+        // Só troca a estrela: redesenhar a tela apagaria as respostas.
+        favoritar: () => {
+          const era = favs.includes(r.id);
+          favs = era ? favs.filter(x => x !== r.id) : favs.concat(r.id);
+          store.set('favs', favs); renderChips(); renderList();
+          b().textContent = era ? '☆' : '★'; b().style.color = era ? 'var(--muted)' : 'var(--star)';
+        }
+      });
+      return;
+    }
     d.innerHTML = `
       <div class="d-head">
         <button class="back" id="back" aria-label="Voltar">←</button>
@@ -432,16 +502,25 @@ function iniciar(){
   let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600); }
   function route(){
     const id = location.hash.replace(/^#\//, '');
-    const r = byId[id] || null;
+    const r = byId[id] || escById[id] || null;
     if (r !== current){ variant = 0; }
     current = r;
     renderList(); renderDetail();
     if (r) window.scrollTo({ top: 0 });
   }
   window.addEventListener('hashchange', route);
-  matchMedia('(min-width:900px)').addEventListener('change', renderDetail);
+  matchMedia('(min-width:900px)').addEventListener('change', () => {
+    // Girar o aparelho não pode apagar um escore já preenchido.
+    if (current && escById[current.id]) document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
+    else renderDetail();
+  });
+  const rede = () => $('#offline').classList.toggle('show', !navigator.onLine);
+  addEventListener('online', rede); addEventListener('offline', rede); rede();
   renderChips(); route();
 }
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
