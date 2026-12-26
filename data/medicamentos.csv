@@ -87,7 +87,7 @@ ombro-congelado	Padrão	ORAL	Naproxeno 500 mg	20 comprimidos	Tomar 1 comprimido 
 ombro-congelado	Padrão	ORAL	Dipirona 1 g	1 caixa	Tomar 1 comprimido de 6/6 horas se dor.
 caxumba	Padrão	ORAL	Dipirona 500 mg	1 caixa	Tomar 1 comprimido de 6/6 horas se dor ou febre.
 caxumba	Padrão	ORAL	Paracetamol 750 mg	1 caixa	Tomar 1 comprimido de 8/8 horas se dor ou febre, se não puder usar dipirona.
-cefaleia-salvas	Padrão	ORAL	Prednisona 20 mg	20 comprimidos	Tomar 3 comprimidos (60 mg) pela manhã por 5 dias; depois, reduzir 1 comprimido a cada 3 dias até suspender.
+cefaleia-salvas	Padrão	ORAL	Prednisona 20 mg	55 comprimidos	Tomar 5 comprimidos (100 mg) pela manhã por 5 dias; depois 4 comprimidos por 3 dias, 3 por 3 dias, 2 por 3 dias e 1 por 3 dias, e suspender.
 cefaleia-salvas	Padrão	ORAL	Verapamil 80 mg	90 comprimidos	Tomar 1 comprimido de 8/8 horas, uso contínuo durante o período de salvas.
 cefaleia-gestante	Padrão	ORAL	Paracetamol 750 mg	1 caixa	Tomar 1 comprimido de 6/6 horas se dor (máximo 4 por dia).
 cefaleia-gestante	Padrão	ORAL	Metoclopramida 10 mg	10 comprimidos	Tomar 1 comprimido até de 8/8 horas se náusea.
@@ -264,9 +264,10 @@ epistaxe	Padrão	NASAL	Vaselina sólida	1 pote	Aplicar pequena quantidade na ent
 depressao	Fluoxetina	ORAL	Fluoxetina 20 mg	30 cápsulas	Tomar 1 cápsula pela manhã, uso contínuo.
 depressao	Sertralina	ORAL	Sertralina 50 mg	30 comprimidos	Tomar meio comprimido pela manhã por 7 dias; depois, 1 comprimido pela manhã, uso contínuo.
 profilaxia-erisipela	Padrão	INTRAMUSCULAR	Penicilina G benzatina 1.200.000 UI	1 frasco-ampola	Aplicar 1 ampola via intramuscular profunda a cada 21 dias, por no mínimo 6 meses.
-h-pylori	Tripla padrão (14 dias)	ORAL	Omeprazol 20 mg	28 cápsulas	Tomar 1 cápsula de 12/12 horas, 30 minutos antes do café e do jantar, por 14 dias.
-h-pylori	Tripla padrão (14 dias)	ORAL	Amoxicilina 500 mg	56 cápsulas	Tomar 2 cápsulas (1 g) de 12/12 horas por 14 dias.
-h-pylori	Tripla padrão (14 dias)	ORAL	Claritromicina 500 mg	28 comprimidos	Tomar 1 comprimido de 12/12 horas por 14 dias.
+h-pylori	Quádrupla com bismuto (14 dias)	ORAL	Omeprazol 20 mg	28 cápsulas	Tomar 1 cápsula de 12/12 horas, 30 minutos antes do café e do jantar, por 14 dias.
+h-pylori	Quádrupla com bismuto (14 dias)	ORAL	Subcitrato de bismuto 240 mg (manipulado)	28 cápsulas	Tomar 1 cápsula de 12/12 horas por 14 dias.
+h-pylori	Quádrupla com bismuto (14 dias)	ORAL	Tetraciclina 500 mg	56 cápsulas	Tomar 1 cápsula de 6/6 horas por 14 dias.
+h-pylori	Quádrupla com bismuto (14 dias)	ORAL	Metronidazol 250 mg	112 comprimidos	Tomar 2 comprimidos (500 mg) de 6/6 horas por 14 dias.
 escabiose	Ivermectina	ORAL	Ivermectina 6 mg	4 comprimidos	Tomar 200 mcg/kg em dose única (60 kg = 2 comprimidos). Repetir a mesma dose após 7 dias.
 escabiose	Ivermectina	ORAL	Hidroxizina 25 mg	10 comprimidos	Tomar 1 comprimido à noite se coceira. Pode causar sonolência.
 escabiose	Permetrina	TÓPICA	Permetrina loção 5%	1 frasco	Aplicar do pescoço para baixo à noite e retirar no banho pela manhã. Repetir após 7 dias.
@@ -281,7 +282,7 @@ insolacao	Padrão	ORAL	Dipirona 1 g	1 caixa	Tomar 1 comprimido de 6/6 horas se d
 faringite-viral	Padrão	ORAL	Dipirona 500 mg	1 caixa	Tomar 1 comprimido de 6/6 horas se dor ou febre.
 faringite-viral	Padrão	ORAL	Ibuprofeno 400 mg	9 comprimidos	Tomar 1 comprimido de 8/8 horas por 3 dias, após as refeições.
 faringite-viral	Padrão	ORAL	Benzocaína + cloreto de cetilpiridínio pastilhas	1 caixa	Dissolver 1 pastilha na boca a cada 3 horas se dor (máximo 8 por dia).
-amigdalite	Alérgico à penicilina	ORAL	Azitromicina 500 mg	3 comprimidos	Tomar 1 comprimido 1 vez ao dia por 3 dias.
+amigdalite	Alérgico à penicilina	ORAL	Azitromicina 500 mg	5 comprimidos	Tomar 1 comprimido 1 vez ao dia por 5 dias.
 amigdalite	Alérgico à penicilina	ORAL	Dipirona 500 mg	1 caixa	Tomar 1 comprimido de 6/6 horas se dor ou febre.
 amigdalite	Amoxicilina	ORAL	Amoxicilina 500 mg	30 cápsulas	Tomar 1 cápsula de 8/8 horas por 10 dias.
 amigdalite	Amoxicilina	ORAL	Ibuprofeno 600 mg	9 comprimidos	Tomar 1 comprimido de 8/8 horas por 3 dias, após as refeições.
@@ -615,8 +616,16 @@ trombose-hemorroidaria	Padrão	ORAL	Psyllium 5,85 g (envelope)	30 envelopes	Dilu
 tvp	Rivaroxabana	ORAL	Rivaroxabana 15 mg	42 comprimidos	Tomar 1 comprimido de 12/12 horas, junto com as refeições, por 21 dias.
 tvp	Rivaroxabana	ORAL	Rivaroxabana 20 mg	30 comprimidos	Depois, tomar 1 comprimido 1 vez ao dia, com o jantar, por no mínimo 3 meses.
 tvp	Rivaroxabana	ORAL	Paracetamol 750 mg	1 caixa	Tomar 1 comprimido de 8/8 horas se dor.
-tuberculose	50 a 70 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg + pirazinamida 400 mg + etambutol 275 mg (RHZE)	4 comprimidos/dia	Tomar 4 comprimidos juntos, em jejum, 1 vez ao dia por 2 meses (fase intensiva).
-tuberculose	50 a 70 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg (RH)	4 comprimidos/dia	Depois, tomar 4 comprimidos juntos, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	51 a 70 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg + pirazinamida 400 mg + etambutol 275 mg (RHZE)	4 comprimidos/dia	Tomar 4 comprimidos juntos, em jejum, 1 vez ao dia por 2 meses (fase intensiva).
+tuberculose	51 a 70 kg	ORAL	Rifampicina 300 mg + isoniazida 150 mg (RH)	2 comprimidos/dia	Depois, tomar 2 comprimidos juntos, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	20 a 35 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg + pirazinamida 400 mg + etambutol 275 mg (RHZE)	2 comprimidos/dia	Tomar 2 comprimidos juntos, em jejum, 1 vez ao dia por 2 meses (fase intensiva).
+tuberculose	20 a 35 kg	ORAL	Rifampicina 300 mg + isoniazida 150 mg (RH)	1 comprimido/dia	Depois, tomar 1 comprimido, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	36 a 50 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg + pirazinamida 400 mg + etambutol 275 mg (RHZE)	3 comprimidos/dia	Tomar 3 comprimidos juntos, em jejum, 1 vez ao dia por 2 meses (fase intensiva).
+tuberculose	36 a 50 kg	ORAL	Rifampicina 300 mg + isoniazida 150 mg (RH)	1 comprimido/dia	Depois, tomar 1 comprimido, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	36 a 50 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg (RH)	1 comprimido/dia	Tomar 1 comprimido junto com o anterior, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	Acima de 70 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg + pirazinamida 400 mg + etambutol 275 mg (RHZE)	5 comprimidos/dia	Tomar 5 comprimidos juntos, em jejum, 1 vez ao dia por 2 meses (fase intensiva).
+tuberculose	Acima de 70 kg	ORAL	Rifampicina 300 mg + isoniazida 150 mg (RH)	2 comprimidos/dia	Depois, tomar 2 comprimidos juntos, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
+tuberculose	Acima de 70 kg	ORAL	Rifampicina 150 mg + isoniazida 75 mg (RH)	1 comprimido/dia	Tomar 1 comprimido junto com o anterior, em jejum, 1 vez ao dia por 4 meses (fase de manutenção).
 tungiase	Padrão	TÓPICA	Mupirocina 2% pomada	1 bisnaga	Aplicar no local após a retirada, 3 vezes ao dia por 5 dias.
 unha-encravada	Infectada	ORAL	Cefalexina 500 mg	28 cápsulas	Tomar 1 cápsula de 6/6 horas por 7 dias.
 unha-encravada	Infectada	ORAL	Dipirona 500 mg	1 caixa	Tomar 1 comprimido de 6/6 horas se dor.
