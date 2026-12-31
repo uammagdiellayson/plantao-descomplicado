@@ -212,6 +212,29 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
 .links a.ps{border-color:var(--brand-2);color:var(--brand)}
 .src{list-style:none;margin:6px 0 0;padding:0}
 .src li{margin-top:4px}
+/* relógio do plantão */
+.logo i{flex:none}.top .logo>div{min-width:0}
+@media (max-width:480px){ .top .bar{gap:8px}.top .logo{font-size:15px;line-height:1.2}.top .logo small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} }
+.rl-btn.on{width:auto;padding:0 10px;font:600 14px "JetBrains Mono",ui-monospace,monospace;color:var(--brand);border-color:var(--brand)}
+.rl-btn.pouco{color:var(--warn);border-color:var(--warn)}.rl-btn.fim{color:var(--danger);border-color:var(--danger)}
+.rl{--rl:var(--brand);width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text)}
+.rl.pouco{--rl:var(--warn)}.rl.fim{--rl:var(--danger)}
+.rl::backdrop{background:rgba(0,0,0,.5)}
+.rl-topo{display:flex;align-items:center;justify-content:space-between}.rl-topo h2{margin:0;font-size:17px}
+.rl-face{position:relative;max-width:290px;margin:12px auto 8px}
+.rl-face svg{display:block;width:100%;fill:none;stroke:var(--rl)}
+.rl-h{stroke-width:14}.rl-m{stroke-width:2.4;stroke-linecap:round}
+.rl-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rl-num strong{font-size:46px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rl-num span,.rl-info{font-size:13px;color:var(--muted)}
+.rl-info{text-align:center;margin:0 0 12px}
+.rl [hidden]{display:none}
+.rl-at{display:flex;gap:8px;margin-bottom:10px}.rl-at .tab{flex:1;min-height:44px}
+.rl-at .tab[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.rl-campos{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.rl-campos label{font-size:12.5px;font-weight:600;color:var(--muted);min-width:0}
+.rl-campos input{display:block;width:100%;min-width:0;height:46px;margin-top:4px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:600 16px Inter,system-ui,sans-serif}
+.rl .lock-err{margin:6px 0}.rl .btn{width:100%}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:899px){.scn-h{scroll-margin-top:76px}.d-head{padding-top:calc(10px + env(safe-area-inset-top))}.tabs.scn{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 4px}.tabs.scn .tab{flex:none;padding:11px 14px}}
 </style>
@@ -220,6 +243,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <header class="top">
   <div class="bar">
     <div class="logo"><i>PD</i><div>Plantão Descomplicado<small>Prescrições prontas para o plantão · Dr. Magdiel</small></div></div>
+    <button class="icon-btn rl-btn" id="relogio" type="button" title="Relógio do plantão" aria-label="Relógio do plantão">⏱</button>
     <button class="icon-btn" id="theme" title="Modo claro/escuro" aria-label="Alternar modo claro e escuro">🌙</button>
     <button class="icon-btn" onclick="sairDoApp()" title="Sair deste aparelho" aria-label="Sair">⎋</button>
   </div>
@@ -240,6 +264,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   </section>
   <section class="detail" id="detail"></section>
 </main>
+<dialog class="rl" id="rlPainel" aria-labelledby="rlTit"></dialog>
 <div class="toast" id="toast"></div>
 <div class="lock" id="lock">
   <div class="lock-box">
@@ -252,6 +277,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 </div>
 <script src="escores.js"></script>
 <script src="iot.js"></script>
+<script src="relogio.js"></script>
 <script src="data/queixas.js"></script>
 <script>
 (async function(){
@@ -709,6 +735,7 @@ function iniciar(){
   });
   const rede = () => $('#offline').classList.toggle('show', !navigator.onLine);
   addEventListener('online', rede); addEventListener('offline', rede); rede();
+  if (window.Relogio) Relogio.montar({ store, toast });
   renderChips(); route();
 }
 </script>
