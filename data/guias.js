@@ -2,53 +2,6 @@
    Texto próprio. Rascunho: depende da revisão do médico.
    Linha de remédio: [nome e apresentação, início → faixa usual · máximo, receita, atenção] */
 window.GUIAS = [
-  { id: 'guia-psiq-antidepressivos', grupo: 'psiq', ic: '🌤️', nome: 'Antidepressivos', sub: 'ISRS, duais, atípicos e tricíclicos',
-    sin: 'psiquiatria depressao ansiedade toc panico sertralina fluoxetina escitalopram citalopram paroxetina venlafaxina duloxetina bupropiona mirtazapina trazodona amitriptilina nortriptilina clomipramina',
-    antes: ['Pergunte sobre ideação suicida e rastreie bipolaridade antes de iniciar.', 'Reavalie em 2 a 4 semanas; efeito pleno em 4 a 8 semanas.', 'Com risco de suicídio, evite tricíclico e dispense pouca quantidade.'],
-    remedios: [
-      ['Sertralina 50 e 100 mg', '50 mg/dia (25 mg se muito ansioso ou idoso) → 50 a 200 · máx. 200', 'C1 (2 vias)', 'Primeira escolha na gestação e amamentação e no cardiopata.'],
-      ['Fluoxetina 20 mg', '20 mg de manhã → 20 a 60 · máx. 80', 'C1 (2 vias)', 'Meia-vida longa. Inibe CYP2D6 (tamoxifeno, tricíclicos).'],
-      ['Escitalopram 10 e 20 mg', '10 mg (5 mg se ansioso ou idoso) → 10 a 20 · máx. 20; acima de 65 anos, 10', 'C1 (2 vias)', 'Prolonga QT: cuidado com haloperidol e outros.'],
-      ['Citalopram 20 mg', '20 mg → 20 a 40 · máx. 40; idoso, 20', 'C1 (2 vias)', 'Prolonga QT.'],
-      ['Paroxetina 20 mg', '20 mg → 20 a 40 · máx. 50 a 60', 'C1 (2 vias)', 'Anticolinérgica; sintomas de retirada. Evitar no idoso e na gestação.'],
-      ['Venlafaxina XR 37,5, 75 e 150 mg', '37,5 a 75 mg → 75 a 225 · máx. 225', 'C1 (2 vias)', 'Eleva a PA em dose alta; retirada difícil.'],
-      ['Duloxetina 30 e 60 mg', '30 mg → 60 · máx. 120', 'C1 (2 vias)', 'Útil se dor crônica. Evitar em hepatopatia e ClCr < 30.'],
-      ['Bupropiona 150 mg', '150 mg de manhã → 150 a 300 · máx. 300 (SR) ou 450 (XL)', 'C1 (2 vias)', 'Contraindicada em epilepsia, bulimia, anorexia e abstinência de álcool ou benzodiazepínico.'],
-      ['Mirtazapina 15, 30 e 45 mg', '15 mg à noite → 15 a 45 · máx. 45', 'C1 (2 vias)', 'Sedação e ganho de peso.'],
-      ['Trazodona 50 e 100 mg', 'Sono: 25 a 100 mg à noite. Depressão: 150 a 400 mg/dia', 'C1 (2 vias)', 'Hipotensão postural; priapismo (procurar PS).'],
-      ['Amitriptilina 25 e 75 mg', '25 mg à noite → 75 a 150 · máx. 300', 'C1 (2 vias)', 'Letal em superdose. Evitar no idoso, cardiopata, glaucoma e retenção urinária.'],
-      ['Nortriptilina 25 e 50 mg', '25 mg à noite → 75 a 150 · máx. 150', 'C1 (2 vias)', 'Mesmos riscos dos tricíclicos, com menos hipotensão.'],
-      ['Clomipramina 25 e 75 mg', '25 mg → 100 a 250 (TOC) · máx. 250', 'C1 (2 vias)', 'Reduz limiar convulsivo.']
-    ], fontes: ['Bulas e prática consolidada; doses não conferidas uma a uma', 'Anvisa, carta sobre escitalopram, 2012 (consultada)'] },
-
-  { id: 'guia-psiq-ansioliticos', grupo: 'psiq', ic: '🌙', nome: 'Ansiolíticos e hipnóticos', sub: 'Benzodiazepínicos, Z e alternativas',
-    sin: 'psiquiatria ansiedade insonia clonazepam rivotril diazepam alprazolam lorazepam zolpidem hidroxizina buspirona',
-    antes: ['Benzodiazepínico e zolpidem: menor dose, por 2 a 4 semanas, com plano de retirada.', 'Evitar no idoso, na apneia do sono, na DPOC grave e junto de opioide ou álcool.'],
-    remedios: [
-      ['Clonazepam 0,5 e 2 mg; gotas 2,5 mg/mL (1 gota = 0,1 mg)', '0,25 a 0,5 mg de 12/12 h → 0,5 a 2 mg/dia · máx. 4', 'B1 (azul)', 'Meia-vida longa.'],
-      ['Diazepam 5 e 10 mg', '2,5 a 5 mg → 5 a 20 mg/dia · máx. 40', 'B1 (azul)', 'Acumula no idoso e no hepatopata.'],
-      ['Alprazolam 0,25, 0,5 e 1 mg', '0,25 a 0,5 mg até 8/8 h · máx. 4 mg/dia', 'B1 (azul)', 'Dependência e rebote rápidos.'],
-      ['Lorazepam 1 e 2 mg', '0,5 a 1 mg → 2 a 4 mg/dia', 'B1 (azul)', 'Preferir no hepatopata e no idoso.'],
-      ['Zolpidem 5 e 10 mg', '5 mg (mulher e idoso) ao deitar · máx. 10', 'B1 (azul)', 'Comportamentos complexos dormindo; suspender se ocorrer.'],
-      ['Hidroxizina 25 mg', '25 mg à noite → até 100 mg/dia (idoso, 50)', 'Simples', 'Prolonga QT; anticolinérgica.'],
-      ['Buspirona 5 e 10 mg', '5 mg 2 a 3 vezes ao dia → 20 a 30 · máx. 60', 'Confirmar tipo', 'Só no TAG; demora 2 a 4 semanas; não serve para crise.']
-    ], fontes: ['Bulas e prática consolidada; doses não conferidas uma a uma', 'Anvisa, voto 91/2024: zolpidem em receita azul (lido em resumo)'] },
-
-  { id: 'guia-psiq-antipsicoticos', grupo: 'psiq', ic: '🧩', nome: 'Antipsicóticos', sub: 'Atípicos, típicos, depósito e clozapina',
-    sin: 'psiquiatria psicose esquizofrenia mania risperidona olanzapina quetiapina aripiprazol haloperidol clorpromazina levomepromazina clozapina decanoato',
-    antes: ['Antes e no seguimento: peso, PA, glicemia, lipídios e ECG se houver risco de QT.', 'Idoso com demência: aumenta mortalidade; usar menor dose pelo menor tempo.', 'Febre com rigidez e confusão: suspeitar de síndrome neuroléptica maligna.'],
-    remedios: [
-      ['Risperidona 1, 2 e 3 mg; solução 1 mg/mL', '1 a 2 mg/dia → 2 a 6 · máx. 8 (idoso: 0,25 a 0,5)', 'C1 (2 vias)', 'Sintomas extrapiramidais em dose alta; hiperprolactinemia.'],
-      ['Olanzapina 5 e 10 mg', '5 a 10 mg à noite → 10 a 20 · máx. 20', 'C1 (2 vias)', 'Ganho de peso e diabetes. Não associar IM com benzodiazepínico parenteral.'],
-      ['Quetiapina 25, 100, 200 mg e XR', '25 a 50 mg à noite → esquizofrenia e mania 400 a 800; depressão bipolar 300 · máx. 800', 'C1 (2 vias)', 'Sedação, hipotensão, QT.'],
-      ['Aripiprazol 10, 15 e 20 mg', '5 a 10 mg de manhã → 10 a 30 · máx. 30', 'C1 (2 vias)', 'Acatisia e insônia.'],
-      ['Haloperidol 1 e 5 mg; gotas 2 mg/mL', '0,5 a 5 mg/dia → 5 a 15 · máx. usual 20', 'C1 (2 vias)', 'Distonia: biperideno 2 mg. QT.'],
-      ['Haloperidol decanoato 50 mg/mL', '50 a 200 mg IM a cada 4 semanas (10 a 20 vezes a dose oral diária)', 'C1 (2 vias)', 'Só após tolerância ao haloperidol oral.'],
-      ['Clorpromazina 25 e 100 mg; gotas 40 mg/mL', '25 a 50 mg → 200 a 600 · máx. 1.000', 'C1 (2 vias)', 'Hipotensão, sedação, fotossensibilidade.'],
-      ['Levomepromazina 25 e 100 mg', '25 mg à noite → 100 a 300', 'C1 (2 vias)', 'Sedação e hipotensão.'],
-      ['Clozapina 25 e 100 mg', '12,5 a 25 mg → 300 a 450 · máx. 800 a 900', 'C1 (2 vias)', 'Psiquiatra. Hemograma semanal por 18 semanas e depois mensal. Miocardite, íleo, convulsão. Se parou 2 dias ou mais, retitular.']
-    ], fontes: ['PCDT de transtorno bipolar, relatório preliminar 2025: risperidona, olanzapina, quetiapina e clozapina (lido em resumo)', 'Demais: bulas e prática consolidada'] },
-
   { id: 'guia-psiq-humor', grupo: 'psiq', ic: '⚖️', nome: 'Estabilizadores do humor', sub: 'Lítio, valproato, carbamazepina, lamotrigina',
     sin: 'psiquiatria bipolar mania litio litemia valproato divalproato acido valproico carbamazepina lamotrigina',
     antes: ['No PS, confira se usa lítio antes de prescrever anti-inflamatório: AINE, diurético tiazídico e IECA elevam a litemia.', 'Mulher em idade fértil: teste de gravidez e contracepção antes de valproato ou carbamazepina.'],

@@ -2,7 +2,7 @@
    abre a cópia salva. Ao acrescentar um arquivo ao app, inclua-o em ARQUIVOS e mude VERSAO. */
 const VERSAO = 'plantao-v7', FONTES = 'plantao-fontes';
 const ARQUIVOS = ['./', 'index.html', 'escores.js', 'iot.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
-  'data/categorias.csv', 'data/condicoes.csv', 'data/medicamentos.csv', 'data/queixas.js', 'data/sala.js', 'data/guias.js'];
+  'data/categorias.csv', 'data/condicoes.csv', 'data/medicamentos.csv', 'data/queixas.js', 'data/sala.js', 'data/guias.js', 'data/psiq.js'];
 const ESPERA = 3000;
 let lentaAte = 0; // depois de uma demora, abre direto da cópia por 30 s
 

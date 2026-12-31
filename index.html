@@ -175,6 +175,8 @@ body:not(.unlocked) .top, body:not(.unlocked) .layout{display:none}
 .offline{display:none;max-width:1200px;margin:0 auto;padding:0 16px 10px;font-size:13px;font-weight:600;color:var(--warn)}
 .offline.show{display:block}
 @media (max-width:899px){ .detail.show.es-on{padding-bottom:0} }
+.mais summary{padding:4px 14px 12px;min-height:40px;color:var(--brand);font-weight:600;font-size:13.5px;cursor:pointer}
+.mais .p{padding-top:0;font-size:13.5px}
 .lock-err{color:var(--danger);font-size:14px;min-height:20px;margin:10px 0 0}
 /* condutas por queixa */
 .top{padding-top:env(safe-area-inset-top)}
@@ -255,6 +257,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="data/queixas.js"></script>
 <script src="data/sala.js"></script>
 <script src="data/guias.js"></script>
+<script src="data/psiq.js"></script>
 <script>
 (async function(){
   const lock = document.getElementById('lock'), err = document.getElementById('lockErr');
@@ -400,7 +403,7 @@ function iniciar(){
   // ── guias de consulta rápida ──
   const GUIAS = window.GUIAS || [];
   const guiaById = Object.fromEntries(GUIAS.map(g => [g.id, g]));
-  GUIAS.forEach(g => g._idx = norm([g.nome, g.sub, g.sin].concat((g.remedios || []).map(m => m[0]), (g.rx || []).map(r => r.join(' '))).join(' ')));
+  GUIAS.forEach(g => g._idx = norm([g.nome, g.sub, g.sin].concat((g.remedios || []).map(m => m.n ? m.n + ' ' + m.ap : m[0]), (g.rx || []).map(r => r.join(' '))).join(' ')));
   const GRUPOS = [['porta', 'guia-porta', '⚡ Porta: medicação na unidade'], ['psiq', 'guia-psiq', '🧠 Psiquiatria ambulatorial']];
   const guiasDo = (grupo, q) => GUIAS.filter(g => g.grupo === grupo && (!q || q.split(/\s+/).every(t => g._idx.includes(t))));
   let psAtual = null, cen = 0, pac = { kg: null, idoso: false }, marcados = [], nav = 0;
@@ -598,6 +601,15 @@ function iniciar(){
     $('#qty').onchange = e => { showQty = e.target.checked; store.set('qty', showQty); refazer(); };
     $('#copyOr').onclick = () => copy(r.orient + '\n\nSINAIS DE ALARME — procure atendimento imediatamente se: ' + r.alarme, 'Orientações copiadas');
   }
+  // ficha completa: dose à vista; o restante abre no toque
+  const CAMPOS = [['ind', 'Indicações'], ['ap', 'Apresentações'], ['mon', 'Monitorar'], ['ad', 'Efeitos adversos'], ['ci', 'Contraindicações'], ['tox', 'Superdose']];
+  const ficha = (m, comum) => {
+    const v = k => String(m[k] || comum[k] || '').replace(/^Comum do grupo(?=[;,.])/, (comum[k] || '').replace(/\.$/, ''));
+    return `<div class="card">
+      <div class="card-h"><h3>${esc(m.n)}</h3><span class="tag">${esc(v('rx'))}</span></div>
+      <p class="p">${esc(m.d)}</p>
+      <details class="mais"><summary>Indicações, apresentações e segurança</summary>${CAMPOS.filter(([k]) => v(k)).map(([k, t]) => `<p class="p"><b>${t}:</b> ${esc(v(k))}</p>`).join('')}</details></div>`;
+  };
   function renderGuia(d, g){
     d.className = 'detail show';
     document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
@@ -608,9 +620,9 @@ function iniciar(){
         <div class="d-meta"><span class="tag">${g.grupo === 'porta' ? '⚡ Porta' : '🧠 Psiquiatria ambulatorial'}</span><span class="tag">Adulto</span></div>
         <div class="draft">Rascunho para sua revisão. Não use em paciente antes de conferir as doses.</div>
         ${g.antes ? `<div class="card check"><div class="card-h"><h3>Antes de prescrever</h3></div>${lista(g.antes)}</div>` : ''}
-        ${(g.remedios || []).map(([nome, dose, receita, atencao]) => `<div class="card">
-          <div class="card-h"><h3>${esc(nome)}</h3><span class="tag">${esc(receita)}</span></div>
-          <p class="p">${esc(dose)}</p><p class="p" style="padding-top:0;color:var(--muted);font-size:13.5px">${esc(atencao)}</p></div>`).join('')}
+        ${(g.remedios || []).map(m => m.n ? ficha(m, g.comum || {}) : `<div class="card">
+          <div class="card-h"><h3>${esc(m[0])}</h3><span class="tag">${esc(m[2])}</span></div>
+          <p class="p">${esc(m[1])}</p><p class="p" style="padding-top:0;color:var(--muted);font-size:13.5px">${esc(m[3])}</p></div>`).join('')}
         ${(g.rx || []).map(([titulo, texto], i) => `<div class="card">
           <div class="card-h"><h3>${esc(titulo)}</h3><button class="btn" data-copia="${i}" style="padding:6px 10px;font-size:13px">Copiar</button></div>
           <textarea class="rx" data-i="${i}" spellcheck="false" style="min-height:0" aria-label="${esc(titulo)}">${esc(texto)}</textarea></div>`).join('')}
