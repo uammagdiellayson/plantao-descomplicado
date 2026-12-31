@@ -253,6 +253,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="escores.js"></script>
 <script src="iot.js"></script>
 <script src="data/queixas.js"></script>
+<script src="data/sala.js"></script>
+<script src="data/guias.js"></script>
 <script>
 (async function(){
   const lock = document.getElementById('lock'), err = document.getElementById('lockErr');
@@ -395,6 +397,12 @@ function iniciar(){
     x._base = norm([x.nome, x.cid, x.sin].join(' '));
     x.cenarios.forEach(c => c._idx = norm([c.nome, c.cid, c.sin].join(' ')));
   });
+  // ── guias de consulta rápida ──
+  const GUIAS = window.GUIAS || [];
+  const guiaById = Object.fromEntries(GUIAS.map(g => [g.id, g]));
+  GUIAS.forEach(g => g._idx = norm([g.nome, g.sub, g.sin].concat((g.remedios || []).map(m => m[0]), (g.rx || []).map(r => r.join(' '))).join(' ')));
+  const GRUPOS = [['porta', 'guia-porta', '⚡ Porta: medicação na unidade'], ['psiq', 'guia-psiq', '🧠 Psiquiatria ambulatorial']];
+  const guiasDo = (grupo, q) => GUIAS.filter(g => g.grupo === grupo && (!q || q.split(/\s+/).every(t => g._idx.includes(t))));
   let psAtual = null, cen = 0, pac = { kg: null, idoso: false }, marcados = [], nav = 0;
   // devolve as queixas encontradas e, quando o termo aponta para um cenário, o cenário
   function buscaPS(q){
@@ -425,7 +433,7 @@ function iniciar(){
   };
   function renderChips(){
     const counts = {}; RX.forEach(r => counts[r.cat] = (counts[r.cat]||0) + 1);
-    const items = [['all', 'Todas', RX.length + PS.length], ['ps', '🚨 Pronto-socorro', PS.length], ['escores', '🧮 Calculadoras', ESC.length], ['fav', '★ Favoritas', favs.length]]
+    const items = [['all', 'Todas', RX.length + PS.length + GUIAS.length], ['ps', '🚨 Pronto-socorro', PS.length], ['guia-porta', '⚡ Porta', guiasDo('porta').length], ['guia-psiq', '🧠 Psiq. ambulatorial', guiasDo('psiq').length], ['escores', '🧮 Calculadoras', ESC.length], ['fav', '★ Favoritas', favs.length]]
       .concat(CATS.map(c => [c.id, c.ic + ' ' + c.nome, counts[c.id]||0]));
     $('#chips').innerHTML = items.map(([id, n, c]) =>
       `<button class="chip" data-f="${id}" aria-pressed="${filter===id}">${n}<b>${c}</b></button>`).join('');
@@ -470,13 +478,22 @@ function iniciar(){
         <span class="tx"><span class="nm">${esc(r.x.nome)}</span><br><span class="mt">${r.c ? 'Abrir em: ' + esc(r.c.nome) : 'Conduta de sala · ' + r.x.cenarios.length + ' cenários'}</span></span>
         <span class="go">›</span>
       </button>`).join('') : '';
+    const blocoGuias = GRUPOS.map(([grupo, f, titulo]) => {
+      const gs = filter === f || filter === 'all' ? guiasDo(grupo, q) : [];
+      return gs.length ? `<div class="sec">${titulo}<span>${gs.length}</span></div>` + gs.map(g => `
+      <button class="item ${current && current.id === g.id ? 'on' : ''}" data-id="${g.id}">
+        <span class="ic">${g.ic}</span>
+        <span class="tx"><span class="nm">${esc(g.nome)}</span><br><span class="mt">${esc(g.sub)}</span></span>
+        <span class="go">›</span>
+      </button>`).join('') : '';
+    }).join('');
     const blocoRX = list.length ? `<div class="sec">Receitas de alta<span>${list.length === 1 ? '1 condição' : list.length + ' condições'}</span></div>` + list.map(r => `
       <button class="item ${current && current.id===r.id ? 'on':''}" data-id="${r.id}">
         <span class="ic">${catById[r.cat].ic}</span>
         <span class="tx"><span class="nm">${r.nome}</span><br><span class="mt">CID ${r.cid} · ${catById[r.cat].nome}</span></span>
         <span class="st ${favs.includes(r.id)?'fav':''}">★</span>
       </button>`).join('') : '';
-    $('#list').innerHTML = (escAntes ? itensEsc : '') + blocoPS + blocoRX + (escAntes ? '' : itensEsc)
+    $('#list').innerHTML = (escAntes ? itensEsc : '') + blocoPS + blocoGuias + blocoRX + (escAntes ? '' : itensEsc)
       || `<div class="empty">Nada encontrado para “${esc($('#q').value)}”.<br>Tente outro nome, sintoma ou o CID.</div>`;
   }
   $('#list').onclick = e => { const b = e.target.closest('.item'); if (!b) return; location.hash = '#' + b.dataset.id; };
@@ -502,11 +519,12 @@ function iniciar(){
     if (!current){
       d.className = 'detail' + (matchMedia('(min-width:900px)').matches ? ' show' : '');
       d.innerHTML = `<div class="welcome"><h2>Escolha a queixa ou busque a condição</h2>
-        As cinco queixas do pronto-socorro abrem a conduta de sala. As demais condições abrem a receita de alta. Ajuste o texto e toque em <b>Copiar</b> para colar no prontuário.
+        As queixas do pronto-socorro abrem a conduta de sala; Porta e Psiquiatria abrem consulta rápida. As demais condições abrem a receita de alta. Ajuste o texto e toque em <b>Copiar</b> para colar no prontuário.
         <div class="links" style="padding:18px 0 0">${PS.map(x => `<a class="ps" href="#${x.id}">${x.ic} ${esc(x.nome)}</a>`).join('')}</div></div>`;
       document.body.classList.remove('lock');
       return;
     }
+    if (current.grupo) return renderGuia(d, current);
     const r = current, fav = favs.includes(r.id);
     d.className = 'detail show' + (escById[r.id] ? ' es-on' : '');
     document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
@@ -580,6 +598,29 @@ function iniciar(){
     $('#qty').onchange = e => { showQty = e.target.checked; store.set('qty', showQty); refazer(); };
     $('#copyOr').onclick = () => copy(r.orient + '\n\nSINAIS DE ALARME — procure atendimento imediatamente se: ' + r.alarme, 'Orientações copiadas');
   }
+  function renderGuia(d, g){
+    d.className = 'detail show';
+    document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
+    d.innerHTML = `
+      <div class="d-head"><button class="back" id="back" aria-label="Voltar">←</button><div class="grow"></div></div>
+      <div class="d-body">
+        <h1 class="d-title">${esc(g.nome)}</h1>
+        <div class="d-meta"><span class="tag">${g.grupo === 'porta' ? '⚡ Porta' : '🧠 Psiquiatria ambulatorial'}</span><span class="tag">Adulto</span></div>
+        <div class="draft">Rascunho para sua revisão. Não use em paciente antes de conferir as doses.</div>
+        ${g.antes ? `<div class="card check"><div class="card-h"><h3>Antes de prescrever</h3></div>${lista(g.antes)}</div>` : ''}
+        ${(g.remedios || []).map(([nome, dose, receita, atencao]) => `<div class="card">
+          <div class="card-h"><h3>${esc(nome)}</h3><span class="tag">${esc(receita)}</span></div>
+          <p class="p">${esc(dose)}</p><p class="p" style="padding-top:0;color:var(--muted);font-size:13.5px">${esc(atencao)}</p></div>`).join('')}
+        ${(g.rx || []).map(([titulo, texto], i) => `<div class="card">
+          <div class="card-h"><h3>${esc(titulo)}</h3><button class="btn" data-copia="${i}" style="padding:6px 10px;font-size:13px">Copiar</button></div>
+          <textarea class="rx" data-i="${i}" spellcheck="false" style="min-height:0" aria-label="${esc(titulo)}">${esc(texto)}</textarea></div>`).join('')}
+        <div class="ref"><b>📚 Fontes</b><ul class="src">${g.fontes.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+        <p class="disc">Material de apoio para profissionais médicos. Confira doses, alergias, interações, função renal, gestação e peso antes de prescrever. A prescrição final é de responsabilidade do médico assistente.</p>
+      </div>`;
+    $('#back').onclick = voltar;
+    d.querySelectorAll('textarea.rx').forEach(t => { fit(t); t.oninput = () => fit(t); });
+    d.querySelectorAll('[data-copia]').forEach(b => b.onclick = () => copy(d.querySelector(`textarea[data-i="${b.dataset.copia}"]`).value, 'Copiado'));
+  }
   function voltar(){ if (nav > 0){ nav -= 2; history.back(); } else location.hash = ''; }
   const lista = xs => `<ul class="lst">${xs.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   const txt = it => typeof it.t === 'function' ? it.t(pac) : it.t;
@@ -618,10 +659,10 @@ function iniciar(){
         <div class="card note"><div class="card-h"><h3>Decisão e cuidados</h3></div>${lista(c.evitar)}</div>
         <div class="card check"><div class="card-h"><h3>A conferir por você</h3></div>${lista(c.conferir)}</div>
         <div class="card"><div class="card-h"><h3>Internar ou dar alta</h3></div>${lista(x.destino)}</div>
-        <div class="card"><div class="card-h"><h3>Receitas de alta</h3></div>
+        ${x.alta.length ? `<div class="card"><div class="card-h"><h3>Receitas de alta</h3></div>
           <div class="links">${x.alta.filter(i => byId[i]).map(i => `<a href="#${i}">${byId[i].nome}</a>`).join('')}</div>
           ${x.altaFalta ? `<p class="p" style="padding-top:0">${esc(x.altaFalta)}</p>` : ''}
-          <p class="p" style="padding-top:0;color:var(--muted);font-size:13.5px"><b>Na REMUME (novembro de 2026):</b> ${esc(x.remume)}</p></div>
+          ${x.remume ? `<p class="p" style="padding-top:0;color:var(--muted);font-size:13.5px"><b>Na REMUME (novembro de 2026):</b> ${esc(x.remume)}</p>` : ''}</div>` : ''}
         ${x.veja.length ? `<div class="card"><div class="card-h"><h3>Veja também</h3></div><div class="links">${x.veja.map(([i, t]) => `<a class="ps" href="#${i}">${esc(t)}</a>`).join('')}</div></div>` : ''}
         <div class="ref"><b>📚 Fontes deste cenário</b><ul class="src">${c.fontes.map(f => `<li>${esc(FONTES[f][0])} (${SIT[FONTES[f][1]]})</li>`).join('')}</ul></div>
         <p class="disc">Material de apoio para profissionais médicos. Confira doses, alergias, interações, função renal, gestação e peso antes de prescrever. A prescrição final é de responsabilidade do médico assistente.</p>
@@ -686,7 +727,7 @@ function iniciar(){
   function route(){
     const id = location.hash.replace(/^#\/?/, '');
     const [q, sub] = id.split('--');
-    const x = psById[q] || null, r = x ? null : byId[id] || escById[id] || null;
+    const x = psById[q] || null, r = x ? null : byId[id] || escById[id] || guiaById[id] || null;
     if (x){
       if (x !== psAtual) pac = { kg: null, idoso: false }; // peso nunca passa de um atendimento para outro
       const i = x.cenarios.findIndex(c => c.id === sub);
@@ -704,7 +745,7 @@ function iniciar(){
   window.addEventListener('hashchange', () => { nav++; route(); });
   matchMedia('(min-width:900px)').addEventListener('change', () => {
     // Girar o aparelho não pode apagar um escore ou uma conduta já preenchidos.
-    if (psAtual || (current && escById[current.id])) document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
+    if (psAtual || (current && (escById[current.id] || current.grupo))) document.body.classList.toggle('lock', !matchMedia('(min-width:900px)').matches);
     else renderDetail();
   });
   const rede = () => $('#offline').classList.toggle('show', !navigator.onLine);
@@ -716,4 +757,4 @@ function iniciar(){
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
-</html>
+</html>
