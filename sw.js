@@ -1,6 +1,6 @@
 /* Uso sem internet. Busca a versão nova primeiro; se a rede falhar ou demorar,
    abre a cópia salva. Ao acrescentar um arquivo ao app, inclua-o em ARQUIVOS e mude VERSAO. */
-const VERSAO = 'plantao-v5', FONTES = 'plantao-fontes';
+const VERSAO = 'plantao-v6', FONTES = 'plantao-fontes';
 const ARQUIVOS = ['./', 'index.html', 'escores.js', 'iot.js', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png',
   'data/categorias.csv', 'data/condicoes.csv', 'data/medicamentos.csv', 'data/queixas.js'];
 const ESPERA = 3000;

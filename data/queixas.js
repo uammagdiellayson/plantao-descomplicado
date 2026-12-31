@@ -519,7 +519,7 @@
         rx: [ { on: 1, t: 'Oxigênio 100%, 12 a 15 L/min, em máscara com reservatório, por 15 min, sentado' },
           { on: 0, t: 'Sumatriptana 6 mg/0,5 mL SC, dose única; pode repetir após 1 h (máximo 12 mg em 24 h)' } ],
         evitar: [ 'Primeira crise: investigar com imagem.', 'Sumatriptana: mesmas contraindicações da enxaqueca.', 'Analgésico comum e opioide ajudam pouco.' ],
-        conferir: [ 'O CasalMed usa 8 a 10 L/min. Usei 12 a 15 L/min.', 'A receita de alta de cefaleia em salvas está com dose de prednisona em revisão. Confira antes de usar.' ],
+        conferir: [ 'O CasalMed usa 8 a 10 L/min. Usei 12 a 15 L/min.' ],
         fontes: ['EAN', 'CASAL']
       }
     ],
