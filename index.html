@@ -256,6 +256,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="iot.js"></script>
 <script src="data/queixas.js"></script>
 <script src="data/sala.js"></script>
+<script src="data/cardio-neuro.js"></script>
 <script src="data/guias.js"></script>
 <script src="data/psiq.js"></script>
 <script>
@@ -652,7 +653,7 @@ function iniciar(){
       <div class="d-body">
         <h1 class="d-title">${esc(x.nome)}</h1>
         <div class="d-meta"><button class="tag cid" data-cid="${x.cid}" title="Copiar CID">CID ${x.cid} ⧉</button><span class="tag">🚨 Pronto-socorro adulto</span></div>
-        <div class="draft">Rascunho para sua revisão. Não use em paciente antes de conferir as doses.</div>
+        ${c.revisado ? `<div class="ref"><b>Conduta revisada em ${esc(c.revisado)}.</b> Confira dose, alergia e contraindicação em cada paciente.</div>` : `<div class="draft">Rascunho para sua revisão. Não use em paciente antes de conferir as doses.</div>`}
         <div class="card alarm"><div class="card-h"><h3>⚠ Sinais de gravidade: sala vermelha</h3></div>${lista(x.gravidade)}</div>
         <div class="card"><div class="card-h"><h3>Primeiros 10 minutos</h3></div>${lista(x.primeiros)}</div>
         <h2 class="scn-h" id="cenarios">Conduta de sala</h2>
